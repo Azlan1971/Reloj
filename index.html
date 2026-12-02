@@ -147,18 +147,12 @@
             margin-bottom: 0;
         }
 
-        /* Barra flotante discreta en la esquina superior derecha */
-        .floating-toolbar {
+        /* Botón discreto en la esquina superior derecha para ocultar o mostrar controles */
+        .controls-toggle-btn {
             position: fixed;
             top: 8px;
             right: 8px;
             z-index: 100;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .controls-toggle-btn {
             width: 30px;
             height: 30px;
             border-radius: 9px;
@@ -191,73 +185,6 @@
         .controls-toggle-btn.is-hidden-mode:hover,
         .controls-toggle-btn.is-hidden-mode:focus-visible {
             opacity: 0.95;
-        }
-
-        .controls-toggle-btn.is-pip-active {
-            color: #38bdf8;
-            border-color: rgba(56, 189, 248, 0.45);
-        }
-
-        /* Aviso cuando el reloj está abierto en ventana flotante PiP */
-        .pip-placeholder {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-            padding: 20px 24px;
-            border-radius: 16px;
-            background: rgba(18, 18, 24, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-family: 'Inter', sans-serif;
-            font-size: 0.85rem;
-            color: #9ca3af;
-            text-align: center;
-        }
-
-        .pip-placeholder.visible {
-            display: flex;
-        }
-
-        .pip-return-btn {
-            font-family: 'Inter', sans-serif;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            padding: 7px 14px;
-            cursor: pointer;
-        }
-
-        .pip-return-btn:hover {
-            background: rgba(255, 255, 255, 0.18);
-        }
-
-        /* Aviso temporal no intrusivo */
-        .mini-toast {
-            position: fixed;
-            bottom: 14px;
-            left: 50%;
-            transform: translateX(-50%) translateY(12px);
-            z-index: 200;
-            max-width: 90vw;
-            padding: 8px 14px;
-            border-radius: 10px;
-            background: rgba(18, 18, 26, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: #e5e7eb;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.76rem;
-            text-align: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-
-        .mini-toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
         }
 
         /* ==========================================================================
@@ -1836,24 +1763,10 @@
 </head>
 <body>
 
-    <!-- Botones discretos en esquina superior derecha: mini ventana flotante y visibilidad de controles -->
-    <div class="floating-toolbar" id="floatingToolbar">
-        <button type="button" class="controls-toggle-btn" id="pipBtn" title="Abrir en mini ventana flotante siempre encima (tecla P)" aria-label="Mini ventana flotante">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><rect width="9" height="7" x="11" y="11" rx="1.5" fill="currentColor" fill-opacity="0.25"/></svg>
-        </button>
-        <button type="button" class="controls-toggle-btn" id="toggleControlsBtn" title="Ocultar controles (tecla C)" aria-label="Ocultar controles">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
-        </button>
-    </div>
-
-    <!-- Aviso visible solo mientras el reloj está en la ventana flotante PiP -->
-    <div class="pip-placeholder" id="pipPlaceholder">
-        <span>Reloj abierto en mini ventana flotante</span>
-        <button type="button" class="pip-return-btn" id="pipReturnBtn">Devolver a esta ventana</button>
-    </div>
-
-    <!-- Aviso temporal discreto -->
-    <div class="mini-toast" id="miniToast" role="status" aria-live="polite"></div>
+    <!-- Botón discreto en esquina superior derecha para alternar controles -->
+    <button type="button" class="controls-toggle-btn" id="toggleControlsBtn" title="Ocultar controles (tecla C)" aria-label="Ocultar controles">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+    </button>
 
     <!-- Contenedor maestro que escala toda la app según el tamaño de la ventana -->
     <div class="app-scaler" id="appScaler">
@@ -2151,30 +2064,14 @@
         var holidayCache = {};
         var weatherLoaded = false, isFetchingWeather = false;
         var controlsHidden = false;
-        var pipWindow = null;
-        var toastTimer = null;
-
-        // Muestra avisos breves sin bloquear la interfaz
-        function showMiniToast(message) {
-            var toast = document.getElementById('miniToast');
-            if (!toast) return;
-            toast.textContent = message;
-            toast.classList.add('show');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() {
-                toast.classList.remove('show');
-            }, 3800);
-        }
 
         // ==========================================================================
         // CONTROL DE VISIBILIDAD DE CONTROLES (MODO DISCRETO DE ESCRITORIO)
         // ==========================================================================
         function setControlsHidden(hidden) {
             controlsHidden = !!hidden;
-            var activeDoc = (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
-            var scaler = activeDoc.getElementById('appScaler') || document.getElementById('appScaler');
-            var btn = activeDoc.getElementById('toggleControlsBtn') || document.getElementById('toggleControlsBtn');
-            var pipBtn = activeDoc.getElementById('pipBtn') || document.getElementById('pipBtn');
+            var scaler = document.getElementById('appScaler');
+            var btn = document.getElementById('toggleControlsBtn');
 
             if (scaler) {
                 if (controlsHidden) scaler.classList.add('controls-hidden');
@@ -2195,11 +2092,6 @@
                 }
             }
 
-            if (pipBtn) {
-                if (controlsHidden) pipBtn.classList.add('is-hidden-mode');
-                else pipBtn.classList.remove('is-hidden-mode');
-            }
-
             try {
                 localStorage.setItem('reloj_controls_hidden', controlsHidden ? '1' : '0');
             } catch (e) {}
@@ -2207,105 +2099,10 @@
             updateAppScale();
         }
 
-        // ==========================================================================
-        // MINI VENTANA FLOTANTE (SUPERA EL ANCHO MÍNIMO DE EDGE)
-        // ==========================================================================
-        function openFloatingWidget() {
-            var activeDoc = (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
-            var scaler = activeDoc.getElementById('appScaler') || document.getElementById('appScaler');
-            var toolbar = activeDoc.getElementById('floatingToolbar') || document.getElementById('floatingToolbar');
-            var placeholder = document.getElementById('pipPlaceholder');
-            var pipBtn = activeDoc.getElementById('pipBtn') || document.getElementById('pipBtn');
-
-            // Si ya está abierta la ventana Picture-in-Picture, la cerramos y devolvemos el reloj
-            if (pipWindow && !pipWindow.closed) {
-                pipWindow.close();
-                return;
-            }
-
-            // Opción 1: Document Picture-in-Picture (siempre encima, sin barra del navegador)
-            if ('documentPictureInPicture' in window && window.isSecureContext) {
-                var initW = currentMode === 'studio' ? 240 : 300;
-                var initH = currentMode === 'studio' ? 275 : 285;
-
-                window.documentPictureInPicture.requestWindow({
-                    width: initW,
-                    height: initH
-                }).then(function(win) {
-                    pipWindow = win;
-                    var styles = document.querySelectorAll('style');
-                    for (var i = 0; i < styles.length; i++) {
-                        pipWindow.document.head.appendChild(styles[i].cloneNode(true));
-                    }
-                    pipWindow.document.title = 'Reloj Studio';
-                    pipWindow.document.body.setAttribute('data-theme', currentMode);
-
-                    if (toolbar) pipWindow.document.body.appendChild(toolbar);
-                    if (scaler) pipWindow.document.body.appendChild(scaler);
-                    if (placeholder) placeholder.classList.add('visible');
-                    if (pipBtn) {
-                        pipBtn.classList.add('is-pip-active');
-                        pipBtn.title = 'Cerrar mini ventana flotante (tecla P)';
-                    }
-
-                    setControlsHidden(true);
-
-                    pipWindow.addEventListener('resize', updateAppScale);
-                    pipWindow.addEventListener('keydown', handleGlobalKeydown);
-                    if (typeof ResizeObserver !== 'undefined') {
-                        new ResizeObserver(updateAppScale).observe(pipWindow.document.documentElement);
-                    }
-
-                    pipWindow.addEventListener('pagehide', function() {
-                        if (toolbar) document.body.insertBefore(toolbar, document.body.firstChild);
-                        if (scaler) document.body.appendChild(scaler);
-                        if (placeholder) placeholder.classList.remove('visible');
-                        if (pipBtn) {
-                            pipBtn.classList.remove('is-pip-active');
-                            pipBtn.title = 'Abrir en mini ventana flotante siempre encima (tecla P)';
-                        }
-                        pipWindow = null;
-                        updateAppScale();
-                    });
-
-                    setTimeout(updateAppScale, 50);
-                }).catch(function() {
-                    openMiniPopupFallback();
-                });
-                return;
-            }
-
-            // Opción 2: Ventana popup limpia sin pestañas ni Copilot (también funciona en file://)
-            openMiniPopupFallback();
-        }
-
-        function openMiniPopupFallback() {
-            try {
-                if (window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
-                    showMiniToast('Ábrelo directamente en Edge o en GitHub Pages para usar la mini ventana flotante.');
-                    return;
-                }
-                var baseUrl = window.location.href.split('?')[0].split('#')[0];
-                var miniUrl = baseUrl + '?mini=1';
-                var pop = window.open(
-                    miniUrl,
-                    'RelojStudioMini',
-                    'popup=yes,width=270,height=310,resizable=yes,menubar=no,toolbar=no,location=no,status=no'
-                );
-                if (!pop) {
-                    showMiniToast('Permite ventanas emergentes o ábrelo desde GitHub Pages para el modo flotante.');
-                }
-            } catch (e) {
-                showMiniToast('Ábrelo directamente en Edge o GitHub Pages para usar la mini ventana flotante.');
-            }
-        }
-
         function handleGlobalKeydown(e) {
             if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
             if (e.key === 'c' || e.key === 'C') {
                 setControlsHidden(!controlsHidden);
-            } else if (e.key === 'p' || e.key === 'P') {
-                openFloatingWidget();
             }
         }
 
@@ -2313,13 +2110,12 @@
         // ESCALADO AUTOMÁTICO ADAPTADO AL ANCHO Y ALTO DE LA VENTANA
         // ==========================================================================
         function updateAppScale() {
-            var activeDoc = (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
-            var scaler = activeDoc.getElementById('appScaler');
+            var scaler = document.getElementById('appScaler');
             if (!scaler) return;
 
-            var margin = (controlsHidden || pipWindow) ? 6 : 12;
-            var availW = activeDoc.documentElement.clientWidth - margin * 2;
-            var availH = activeDoc.documentElement.clientHeight - margin * 2;
+            var margin = controlsHidden ? 6 : 12;
+            var availW = document.documentElement.clientWidth - margin * 2;
+            var availH = document.documentElement.clientHeight - margin * 2;
             if (availW <= 0 || availH <= 0) return;
 
             // Usa 2 columnas solo si los controles están visibles y la ventana es apaisada
@@ -2688,16 +2484,11 @@
                 });
         }
 
-        function getActiveDoc() {
-            return (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
-        }
-
         function loadWeatherByCoords(lat, lon, cityLabel, isGps) {
-            var doc = getActiveDoc();
-            var cityEl = doc.getElementById('wxCity') || document.getElementById('wxCity');
-            var descEl = doc.getElementById('wxDesc') || document.getElementById('wxDesc');
-            var dotEl = doc.getElementById('wxLocDot') || document.getElementById('wxLocDot');
-            var gpsBtn = doc.getElementById('wxGpsBtn') || document.getElementById('wxGpsBtn');
+            var cityEl = document.getElementById('wxCity');
+            var descEl = document.getElementById('wxDesc');
+            var dotEl = document.getElementById('wxLocDot');
+            var gpsBtn = document.getElementById('wxGpsBtn');
 
             if (dotEl) {
                 if (isGps) dotEl.classList.add('gps');
@@ -2720,18 +2511,17 @@
                 .then(function(r) { return r.json(); })
                 .then(function(wx) {
                     if (!wx || !wx.current) throw new Error('Sin datos');
-                    var dRoot = getActiveDoc();
                     var cur = wx.current;
                     var meta = getWeatherMeta(cur.weather_code);
 
-                    dRoot.getElementById('wxMainIcon').innerHTML = meta.svg;
-                    dRoot.getElementById('wxTempNow').textContent = Math.round(cur.temperature_2m) + '°';
-                    dRoot.getElementById('wxDesc').textContent = meta.label;
-                    dRoot.getElementById('wxFeels').textContent = Math.round(cur.apparent_temperature) + '°';
-                    dRoot.getElementById('wxHumidity').textContent = Math.round(cur.relative_humidity_2m) + '%';
-                    dRoot.getElementById('wxWind').textContent = Math.round(cur.wind_speed_10m) + ' km/h';
+                    document.getElementById('wxMainIcon').innerHTML = meta.svg;
+                    document.getElementById('wxTempNow').textContent = Math.round(cur.temperature_2m) + '°';
+                    document.getElementById('wxDesc').textContent = meta.label;
+                    document.getElementById('wxFeels').textContent = Math.round(cur.apparent_temperature) + '°';
+                    document.getElementById('wxHumidity').textContent = Math.round(cur.relative_humidity_2m) + '%';
+                    document.getElementById('wxWind').textContent = Math.round(cur.wind_speed_10m) + ' km/h';
 
-                    var hourlyRow = dRoot.getElementById('wxHourlyRow');
+                    var hourlyRow = document.getElementById('wxHourlyRow');
                     hourlyRow.innerHTML = '';
                     var times = wx.hourly.time || [];
                     var hTemps = wx.hourly.temperature_2m || [];
@@ -2759,7 +2549,7 @@
                         hourlyRow.appendChild(card);
                     }
 
-                    var dailyList = dRoot.getElementById('wxDailyList');
+                    var dailyList = document.getElementById('wxDailyList');
                     dailyList.innerHTML = '';
                     var dTimes = wx.daily.time || [];
                     var dMax = wx.daily.temperature_2m_max || [];
@@ -2810,7 +2600,7 @@
 
             loadWeatherByCoords(target.lat, target.lon, target.name, !!target.isGps)
                 .catch(function() {
-                    var descEl = getActiveDoc().getElementById('wxDesc');
+                    var descEl = document.getElementById('wxDesc');
                     if (descEl) descEl.textContent = 'Sin conexión meteorológica';
                 })
                 .then(function() {
@@ -2819,7 +2609,7 @@
         }
 
         function useDeviceGpsForWeather() {
-            var descEl = getActiveDoc().getElementById('wxDesc');
+            var descEl = document.getElementById('wxDesc');
             if (!navigator.geolocation) {
                 if (descEl) descEl.textContent = 'GPS no disponible en navegador';
                 return;
@@ -2845,8 +2635,7 @@
         }
 
         function searchCityWeather(query) {
-            var dRoot = getActiveDoc();
-            var resultsEl = dRoot.getElementById('wxSearchResults');
+            var resultsEl = document.getElementById('wxSearchResults');
             if (!resultsEl) return;
             if (!query || query.trim().length < 2) {
                 resultsEl.classList.remove('open');
@@ -2878,7 +2667,7 @@
                                     isGps: false
                                 }));
                             } catch (e) {}
-                            var sBar = getActiveDoc().getElementById('wxSearchBar');
+                            var sBar = document.getElementById('wxSearchBar');
                             if (sBar) sBar.classList.remove('open');
                             resultsEl.classList.remove('open');
                             resultsEl.innerHTML = '';
@@ -2894,16 +2683,13 @@
         function setDialMode(mode) {
             currentMode = mode;
             document.body.setAttribute('data-theme', mode);
-            if (pipWindow && !pipWindow.closed) {
-                pipWindow.document.body.setAttribute('data-theme', mode);
-            }
             if (dialStudio) dialStudio.style.display = mode === 'studio' ? 'flex' : 'none';
             if (dialNixie) dialNixie.style.display = mode === 'nixie' ? 'flex' : 'none';
             if (dialFlip) dialFlip.style.display = mode === 'flip' ? 'flex' : 'none';
             if (dialCalendar) dialCalendar.style.display = mode === 'calendar' ? 'flex' : 'none';
             if (dialWeather) dialWeather.style.display = mode === 'weather' ? 'flex' : 'none';
 
-            var btns = getActiveDoc().querySelectorAll('.mode-btn');
+            var btns = document.querySelectorAll('.mode-btn');
             for (var i = 0; i < btns.length; i++) {
                 if (btns[i].getAttribute('data-mode') === mode) {
                     btns[i].classList.add('active');
@@ -3311,7 +3097,7 @@
                 syncBtn.addEventListener('click', syncTime);
             }
 
-            // Controles discretos: ocultar/mostrar controles (C) y mini ventana flotante (P)
+            // Botón discreto y atajo de teclado (C) para ocultar/mostrar controles
             var toggleControlsBtn = document.getElementById('toggleControlsBtn');
             if (toggleControlsBtn) {
                 toggleControlsBtn.addEventListener('click', function() {
@@ -3319,26 +3105,13 @@
                 });
             }
 
-            var pipBtn = document.getElementById('pipBtn');
-            if (pipBtn) {
-                pipBtn.addEventListener('click', openFloatingWidget);
-            }
-
-            var pipReturnBtn = document.getElementById('pipReturnBtn');
-            if (pipReturnBtn) {
-                pipReturnBtn.addEventListener('click', function() {
-                    if (pipWindow && !pipWindow.closed) pipWindow.close();
-                });
-            }
-
             document.addEventListener('keydown', handleGlobalKeydown);
 
-            var isMiniParam = window.location.search.indexOf('mini=1') !== -1;
             var savedHidden = false;
             try {
                 savedHidden = localStorage.getItem('reloj_controls_hidden') === '1';
             } catch (e) {}
-            setControlsHidden(isMiniParam || savedHidden);
+            setControlsHidden(savedHidden);
 
             // Observadores de redimensionado para escalado instantáneo
             updateAppScale();
