@@ -25,6 +25,12 @@
             padding: 0;
         }
 
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+        }
+
         body {
             font-family: 'Share Tech Mono', 'Courier New', Courier, monospace;
             background-color: #070709;
@@ -37,9 +43,221 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            padding: 24px 16px;
+            height: 100vh;
+            height: 100dvh;
+            padding: 0;
+            overflow: hidden;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ==========================================================================
+           CONTENEDOR ESCALABLE AUTOMÁTICO (VERTICAL / HORIZONTAL / MODO DISCRETO)
+           ========================================================================== */
+        .app-scaler {
+            width: 390px;
+            min-width: 390px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        .dial-column,
+        .controls-column {
+            width: 390px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Diseño automático en 2 columnas para ventanas anchas con controles visibles */
+        .app-scaler.layout-landscape {
+            width: 798px;
+            min-width: 798px;
+            flex-direction: row;
+            align-items: stretch;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        .app-scaler.layout-landscape .dial-column {
+            width: 390px;
+            flex-shrink: 0;
+        }
+
+        .app-scaler.layout-landscape .controls-column {
+            width: 390px;
+            flex-shrink: 0;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .app-scaler.layout-landscape .studio-bezel,
+        .app-scaler.layout-landscape .nixie-rack,
+        .app-scaler.layout-landscape .flip-rack,
+        .app-scaler.layout-landscape .calendar-rack,
+        .app-scaler.layout-landscape .weather-rack,
+        .app-scaler.layout-landscape .bottom-switcher-bar {
+            margin-bottom: 0;
+        }
+
+        /* Modo solo reloj (controles ocultos para uso discreto en escritorio) */
+        .app-scaler.controls-hidden {
+            width: auto;
+            min-width: 0;
+        }
+
+        .app-scaler.controls-hidden .dial-column {
+            width: auto;
+        }
+
+        .app-scaler.controls-hidden .controls-column {
+            display: none;
+        }
+
+        /* En modo discreto, la esfera Estudio se ciñe al círculo sin espacio sobrante a los lados */
+        .app-scaler.controls-hidden .studio-bezel {
+            width: 280px;
+            max-width: 280px;
+            height: 326px;
+            padding: 16px;
+            gap: 12px;
+        }
+
+        .app-scaler.controls-hidden .digital-date {
+            font-size: 0.96rem;
+            padding: 7px 14px;
+            letter-spacing: 2px;
+        }
+
+        .app-scaler.controls-hidden .nixie-rack,
+        .app-scaler.controls-hidden .flip-rack,
+        .app-scaler.controls-hidden .calendar-rack,
+        .app-scaler.controls-hidden .weather-rack {
+            width: 390px;
+        }
+
+        .app-scaler.controls-hidden .studio-bezel,
+        .app-scaler.controls-hidden .nixie-rack,
+        .app-scaler.controls-hidden .flip-rack,
+        .app-scaler.controls-hidden .calendar-rack,
+        .app-scaler.controls-hidden .weather-rack {
+            margin-bottom: 0;
+        }
+
+        /* Barra flotante discreta en la esquina superior derecha */
+        .floating-toolbar {
+            position: fixed;
+            top: 8px;
+            right: 8px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .controls-toggle-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(16, 16, 22, 0.72);
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.35;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .controls-toggle-btn:hover,
+        .controls-toggle-btn:focus-visible {
+            opacity: 1;
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.28);
+            background: rgba(24, 24, 34, 0.92);
+            outline: none;
+        }
+
+        .controls-toggle-btn.is-hidden-mode {
+            opacity: 0.18;
+        }
+
+        .controls-toggle-btn.is-hidden-mode:hover,
+        .controls-toggle-btn.is-hidden-mode:focus-visible {
+            opacity: 0.95;
+        }
+
+        .controls-toggle-btn.is-pip-active {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        /* Aviso cuando el reloj está abierto en ventana flotante PiP */
+        .pip-placeholder {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: rgba(18, 18, 24, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        .pip-placeholder.visible {
+            display: flex;
+        }
+
+        .pip-return-btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 7px 14px;
+            cursor: pointer;
+        }
+
+        .pip-return-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        /* Aviso temporal no intrusivo */
+        .mini-toast {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            z-index: 200;
+            max-width: 90vw;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(18, 18, 26, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e5e7eb;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.76rem;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .mini-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
         /* ==========================================================================
@@ -198,7 +416,7 @@
             transition: all 0.25s ease;
         }
 
-        /* --- Tema Estudio / Calendario (Placas LED oscuras con línea de escaneo) --- */
+        /* --- Tema Estudio / Calendario --- */
         body:not([data-theme]) .info-value:not(.status-pill),
         body[data-theme="studio"] .info-value:not(.status-pill),
         body[data-theme="calendar"] .info-value:not(.status-pill) {
@@ -271,7 +489,7 @@
             transform: none;
         }
 
-        /* --- Tema Nixie (Filamento Cálido y Chasis Bronce Oscuro) --- */
+        /* --- Tema Nixie --- */
         body[data-theme="nixie"] .mode-switcher {
             background: linear-gradient(180deg, #161311 0%, #0b0908 100%);
             border-color: #2e241d;
@@ -325,7 +543,7 @@
             box-shadow: 0 0 20px rgba(255, 106, 0, 0.32);
         }
 
-        /* --- Tema Flip (Mecánico Split-Flap Carbón y Crema Cálido) --- */
+        /* --- Tema Flip --- */
         body[data-theme="flip"] .mode-switcher {
             background: linear-gradient(180deg, #161514 0%, #0b0a0a 100%);
             border-color: #2a2724;
@@ -376,7 +594,7 @@
             box-shadow: 0 0 18px rgba(255, 175, 70, 0.22);
         }
 
-        /* --- Tema Tiempo (Estación Meteorológica Azul Cielo) --- */
+        /* --- Tema Tiempo --- */
         body[data-theme="weather"] .mode-switcher {
             background: linear-gradient(180deg, #14161d 0%, #0a0b0f 100%);
             border-color: #262b38;
@@ -591,34 +809,6 @@
             justify-content: center;
             gap: 12px;
             height: 86px;
-        }
-
-        .nixie-labels-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            height: 14px;
-        }
-
-        .nixie-col-label {
-            font-family: 'Inter', sans-serif;
-            font-size: 0.62rem;
-            font-weight: 600;
-            line-height: 1;
-            letter-spacing: 1.6px;
-            color: #7d624d;
-            text-transform: uppercase;
-            text-align: center;
-        }
-
-        .nixie-col-label.hm {
-            width: 110px;
-        }
-
-        .nixie-col-label.sec {
-            width: 84px;
         }
 
         .nixie-digit-pair {
@@ -851,34 +1041,6 @@
             gap: 12px;
             height: 86px;
             z-index: 2;
-        }
-
-        .flip-labels-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            height: 14px;
-        }
-
-        .flip-col-label {
-            font-family: 'Inter', sans-serif;
-            font-size: 0.62rem;
-            font-weight: 600;
-            line-height: 1;
-            letter-spacing: 1.6px;
-            color: #756e66;
-            text-transform: uppercase;
-            text-align: center;
-        }
-
-        .flip-col-label.hm {
-            width: 110px;
-        }
-
-        .flip-col-label.sec {
-            width: 84px;
         }
 
         .flip-digit-pair {
@@ -1670,400 +1832,310 @@
         .wx-tmax {
             color: #f8fafc;
         }
-
-        @media (max-width: 420px) {
-            .studio-bezel,
-            .nixie-rack,
-            .flip-rack,
-            .calendar-rack,
-            .weather-rack {
-                height: 344px;
-            }
-            .mode-btn {
-                padding: 5px 8px;
-                font-size: 0.64rem;
-                letter-spacing: 0.4px;
-            }
-            .weather-rack {
-                padding: 12px 12px 11px;
-            }
-            .wx-temp-now {
-                font-size: 1.8rem;
-            }
-            .wx-hour-card {
-                padding: 5px 2px;
-            }
-            .wx-day-row {
-                padding: 3px 6px;
-                font-size: 0.74rem;
-            }
-            .studio-clock-container {
-                width: 226px;
-                height: 226px;
-            }
-            .nixie-rack,
-            .flip-rack {
-                padding: 13px 12px 12px;
-            }
-            .nixie-time-row,
-            .flip-time-row {
-                gap: 8px;
-                height: 74px;
-            }
-            .nixie-labels-row,
-            .flip-labels-row {
-                gap: 8px;
-            }
-            .nixie-digit-pair,
-            .flip-digit-pair {
-                gap: 4px;
-            }
-            .nixie-tube-wrap,
-            .flip-unit {
-                width: 44px;
-                height: 74px;
-            }
-            .nixie-tube-wrap.sec,
-            .flip-unit.sec {
-                width: 33px;
-                height: 55px;
-            }
-            .nixie-col-label.hm,
-            .flip-col-label.hm {
-                width: 92px;
-            }
-            .nixie-col-label.sec,
-            .flip-col-label.sec {
-                width: 70px;
-            }
-            .nixie-solar-lbl,
-            .flip-solar-lbl {
-                font-size: 0.5rem;
-            }
-            .nixie-solar-val,
-            .flip-solar-val {
-                font-size: 0.68rem;
-            }
-            .nixie-digit, .nixie-cathode-off {
-                font-size: 2.6rem;
-            }
-            .nixie-tube-wrap.sec .nixie-digit,
-            .nixie-tube-wrap.sec .nixie-cathode-off {
-                font-size: 1.85rem;
-            }
-            .nixie-date-row,
-            .flip-date-row {
-                height: 44px;
-            }
-            .nixie-date-text,
-            .nixie-date-ghost,
-            .nixie-date-glow {
-                font-size: 1.25rem;
-                letter-spacing: 2px;
-            }
-            .digital-time, .digital-ghost {
-                font-size: 3rem;
-            }
-            .flap-glyph {
-                font-size: 2.85rem;
-            }
-            .flip-unit.sec .flap-glyph {
-                font-size: 2.05rem;
-            }
-            .flip-date-card {
-                height: 44px;
-                padding: 0 11px;
-            }
-            .flip-date-sizer,
-            .flip-date-card .flap-glyph {
-                font-size: 1.28rem;
-            }
-            .calendar-rack {
-                padding: 12px 12px 11px;
-            }
-            .cal-day {
-                height: 26px;
-                font-size: 0.86rem;
-            }
-        }
     </style>
 </head>
 <body>
 
-    <!-- ESFERA 1: Estudio Broadcast -->
-    <div class="studio-bezel" id="dialStudio">
-        <div id="dateText" class="digital-date">Cargando fecha...</div>
-        <div class="studio-clock-container" id="clockContainer">
-            <!-- El display y los 60 LEDs se inyectan por JS -->
-        </div>
+    <!-- Botones discretos en esquina superior derecha: mini ventana flotante y visibilidad de controles -->
+    <div class="floating-toolbar" id="floatingToolbar">
+        <button type="button" class="controls-toggle-btn" id="pipBtn" title="Abrir en mini ventana flotante siempre encima (tecla P)" aria-label="Mini ventana flotante">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><rect width="9" height="7" x="11" y="11" rx="1.5" fill="currentColor" fill-opacity="0.25"/></svg>
+        </button>
+        <button type="button" class="controls-toggle-btn" id="toggleControlsBtn" title="Ocultar controles (tecla C)" aria-label="Ocultar controles">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+        </button>
     </div>
 
-    <!-- ESFERA 2: Dígitos Nixie de Filamento Cálido -->
-    <div class="nixie-rack" id="dialNixie">
-        <div class="nixie-header">
-            <div class="nixie-header-left">
-                <span class="nixie-screw"></span>
-            </div>
-            <div class="nixie-header-right">
-                <span id="nxWeekMeta">SEM -- · DÍA ---</span>
-                <span class="nixie-screw"></span>
-            </div>
-        </div>
-        <div class="nixie-main-block">
-            <div class="nixie-time-row">
-                <div class="nixie-digit-pair">
-                    <div class="nixie-tube-wrap">
-                        <div class="nixie-stack">
-                            <span class="nixie-cathode-off" style="transform:translate(-1px,-1px)">3</span>
-                            <span class="nixie-cathode-off" style="transform:translate(1px,1px)">8</span>
-                            <span class="nixie-cathode-off">0</span>
-                        </div>
-                        <span class="nixie-digit" id="nx0">0</span>
-                    </div>
-
-                    <div class="nixie-tube-wrap">
-                        <div class="nixie-stack">
-                            <span class="nixie-cathode-off" style="transform:translate(-1px,1px)">6</span>
-                            <span class="nixie-cathode-off" style="transform:translate(1px,-1px)">9</span>
-                            <span class="nixie-cathode-off">5</span>
-                        </div>
-                        <span class="nixie-digit" id="nx1">0</span>
-                    </div>
-                </div>
-
-                <div class="nixie-digit-pair">
-                    <div class="nixie-tube-wrap">
-                        <div class="nixie-stack">
-                            <span class="nixie-cathode-off" style="transform:translate(-1px,-1px)">2</span>
-                            <span class="nixie-cathode-off" style="transform:translate(1px,1px)">7</span>
-                            <span class="nixie-cathode-off">4</span>
-                        </div>
-                        <span class="nixie-digit" id="nx2">0</span>
-                    </div>
-
-                    <div class="nixie-tube-wrap">
-                        <div class="nixie-stack">
-                            <span class="nixie-cathode-off" style="transform:translate(-1px,1px)">8</span>
-                            <span class="nixie-cathode-off" style="transform:translate(1px,-1px)">1</span>
-                            <span class="nixie-cathode-off">0</span>
-                        </div>
-                        <span class="nixie-digit" id="nx3">0</span>
-                    </div>
-                </div>
-
-                <div class="nixie-digit-pair">
-                    <div class="nixie-tube-wrap sec">
-                        <div class="nixie-stack">
-                            <span class="nixie-cathode-off" style="transform:translate(-1px,-1px)">5</span>
-                            <span class="nixie-cathode-off" style="transform:translate(1px,1px)">9</span>
-                            <span class="nixie-cathode-off">2</span>
-                        </div>
-                        <span class="nixie-digit" id="nx4">0</span>
-                    </div>
-
-                    <div class="nixie-tube-wrap sec">
-                        <div class="nixie-stack">
-                            <span class="nixie-cathode-off" style="transform:translate(-1px,1px)">7</span>
-                            <span class="nixie-cathode-off" style="transform:translate(1px,-1px)">3</span>
-                            <span class="nixie-cathode-off">6</span>
-                        </div>
-                        <span class="nixie-digit" id="nx5">0</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="nixie-date-row">
-            <span class="nixie-date-ghost" style="transform:translate(-1px,-1px)">888 88 888 8888</span>
-            <span class="nixie-date-ghost" style="transform:translate(1px,1px)">000 00 000 0000</span>
-            <span class="nixie-date-glow" id="nxDateGlow">--- -- --- ----</span>
-            <span class="nixie-date-text" id="nxDate">--- -- --- ----</span>
-        </div>
-        <div class="nixie-footer-strip">
-            <div class="nixie-solar-item">
-                <span class="nixie-solar-lbl">1ª Luz</span>
-                <span class="nixie-solar-val" id="nxFirstLight">--:--</span>
-            </div>
-            <div class="nixie-solar-item">
-                <span class="nixie-solar-lbl">Amanecer</span>
-                <span class="nixie-solar-val" id="nxSunrise">--:--</span>
-            </div>
-            <div class="nixie-solar-item">
-                <span class="nixie-solar-lbl">Atardecer</span>
-                <span class="nixie-solar-val" id="nxSunset">--:--</span>
-            </div>
-            <div class="nixie-solar-item">
-                <span class="nixie-solar-lbl">Últ. Luz</span>
-                <span class="nixie-solar-val" id="nxLastLight">--:--</span>
-            </div>
-        </div>
+    <!-- Aviso visible solo mientras el reloj está en la ventana flotante PiP -->
+    <div class="pip-placeholder" id="pipPlaceholder">
+        <span>Reloj abierto en mini ventana flotante</span>
+        <button type="button" class="pip-return-btn" id="pipReturnBtn">Devolver a esta ventana</button>
     </div>
 
-    <!-- ESFERA 3: Flip Retro (Split-Flap por la mitad) -->
-    <div class="flip-rack" id="dialFlip">
-        <div class="flip-header">
-            <div class="flip-header-left">
-                <span class="flip-screw"></span>
-            </div>
-            <div class="flip-header-right">
-                <span id="flWeekMeta">SEM -- · DÍA ---</span>
-                <span class="flip-screw"></span>
-            </div>
-        </div>
-        <div class="flip-main-block">
-            <div class="flip-time-row">
-                <div class="flip-digit-pair">
-                    <div class="flip-unit" id="flBox0"></div>
-                    <div class="flip-unit" id="flBox1"></div>
-                </div>
-                <div class="flip-digit-pair">
-                    <div class="flip-unit" id="flBox2"></div>
-                    <div class="flip-unit" id="flBox3"></div>
-                </div>
-                <div class="flip-digit-pair">
-                    <div class="flip-unit sec" id="flBox4"></div>
-                    <div class="flip-unit sec" id="flBox5"></div>
+    <!-- Aviso temporal discreto -->
+    <div class="mini-toast" id="miniToast" role="status" aria-live="polite"></div>
+
+    <!-- Contenedor maestro que escala toda la app según el tamaño de la ventana -->
+    <div class="app-scaler" id="appScaler">
+        <div class="dial-column">
+            <!-- ESFERA 1: Estudio Broadcast -->
+            <div class="studio-bezel" id="dialStudio">
+                <div id="dateText" class="digital-date">Cargando fecha...</div>
+                <div class="studio-clock-container" id="clockContainer">
+                    <!-- El display y los 60 LEDs se inyectan por JS -->
                 </div>
             </div>
-        </div>
-        <div class="flip-date-row">
-            <div class="flip-date-card" id="flDayBox"></div>
-            <div class="flip-date-card accent" id="flDateNumBox"></div>
-            <div class="flip-date-card" id="flMonthBox"></div>
-            <div class="flip-date-card" id="flYearBox"></div>
-        </div>
-        <div class="flip-footer-strip">
-            <div class="flip-solar-item">
-                <span class="flip-solar-lbl">1ª Luz</span>
-                <span class="flip-solar-val" id="flFirstLight">--:--</span>
-            </div>
-            <div class="flip-solar-item">
-                <span class="flip-solar-lbl">Amanecer</span>
-                <span class="flip-solar-val" id="flSunrise">--:--</span>
-            </div>
-            <div class="flip-solar-item">
-                <span class="flip-solar-lbl">Atardecer</span>
-                <span class="flip-solar-val" id="flSunset">--:--</span>
-            </div>
-            <div class="flip-solar-item">
-                <span class="flip-solar-lbl">Últ. Luz</span>
-                <span class="flip-solar-val" id="flLastLight">--:--</span>
-            </div>
-        </div>
-    </div>
 
-    <!-- PESTAÑA 4: Calendario -->
-    <div class="calendar-rack" id="dialCalendar">
-        <div class="cal-header">
-            <div class="cal-nav-group">
-                <button type="button" class="cal-nav-btn" id="calPrevBtn" aria-label="Mes anterior">&lsaquo;</button>
-                <button type="button" class="cal-nav-btn cal-today-btn" id="calTodayBtn">Hoy</button>
-            </div>
-            <div class="cal-title-wrap">
-                <div class="cal-month-title" id="calMonthTitle">--- ----</div>
-            </div>
-            <div class="cal-nav-group">
-                <button type="button" class="cal-nav-btn" id="calNextBtn" aria-label="Mes siguiente">&rsaquo;</button>
-            </div>
-        </div>
-        <div class="cal-weekdays">
-            <div class="cal-weekday">LUN</div>
-            <div class="cal-weekday">MAR</div>
-            <div class="cal-weekday">MIÉ</div>
-            <div class="cal-weekday">JUE</div>
-            <div class="cal-weekday">VIE</div>
-            <div class="cal-weekday weekend">SÁB</div>
-            <div class="cal-weekday weekend">DOM</div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="cal-footer">
-            <span class="cal-footer-highlight" id="calSelectedLabel">--- -- --- ----</span>
-            <span id="calMetaLabel">SEM -- · DÍA ---</span>
-        </div>
-    </div>
+            <!-- ESFERA 2: Dígitos Nixie de Filamento Cálido -->
+            <div class="nixie-rack" id="dialNixie">
+                <div class="nixie-header">
+                    <div class="nixie-header-left">
+                        <span class="nixie-screw"></span>
+                    </div>
+                    <div class="nixie-header-right">
+                        <span id="nxWeekMeta">SEM -- · DÍA ---</span>
+                        <span class="nixie-screw"></span>
+                    </div>
+                </div>
+                <div class="nixie-main-block">
+                    <div class="nixie-time-row">
+                        <div class="nixie-digit-pair">
+                            <div class="nixie-tube-wrap">
+                                <div class="nixie-stack">
+                                    <span class="nixie-cathode-off" style="transform:translate(-1px,-1px)">3</span>
+                                    <span class="nixie-cathode-off" style="transform:translate(1px,1px)">8</span>
+                                    <span class="nixie-cathode-off">0</span>
+                                </div>
+                                <span class="nixie-digit" id="nx0">0</span>
+                            </div>
 
-    <!-- PESTAÑA 5: Tiempo Meteorológico (Barakaldo por defecto) -->
-    <div class="weather-rack" id="dialWeather">
-        <div class="wx-header">
-            <div class="wx-loc-group" id="wxLocGroup">
-                <span class="wx-loc-dot" id="wxLocDot"></span>
-                <span class="wx-city" id="wxCity" title="Pulsa para cambiar ciudad">BARAKALDO</span>
-            </div>
-            <div class="wx-actions" id="wxActions">
-                <button type="button" class="wx-refresh-btn" id="wxGpsBtn" aria-label="Usar mi ubicación exacta" title="Usar ubicación exacta (GPS)">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                </button>
-                <button type="button" class="wx-refresh-btn" id="wxSearchToggleBtn" aria-label="Buscar ciudad" title="Buscar ciudad manualmente">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                </button>
-                <button type="button" class="wx-refresh-btn" id="wxRefreshBtn" aria-label="Actualizar tiempo" title="Actualizar previsión">&#8635;</button>
-            </div>
-            <div class="wx-search-bar" id="wxSearchBar">
-                <input type="text" class="wx-search-input" id="wxSearchInput" placeholder="Escribe tu ciudad (ej. Bilbao)..." autocomplete="off">
-                <button type="button" class="wx-refresh-btn" id="wxSearchCloseBtn" aria-label="Cerrar búsqueda">&times;</button>
-            </div>
-        </div>
-        <div class="wx-search-results" id="wxSearchResults"></div>
+                            <div class="nixie-tube-wrap">
+                                <div class="nixie-stack">
+                                    <span class="nixie-cathode-off" style="transform:translate(-1px,1px)">6</span>
+                                    <span class="nixie-cathode-off" style="transform:translate(1px,-1px)">9</span>
+                                    <span class="nixie-cathode-off">5</span>
+                                </div>
+                                <span class="nixie-digit" id="nx1">0</span>
+                            </div>
+                        </div>
 
-        <div class="wx-current">
-            <div class="wx-current-main">
-                <div class="wx-main-icon" id="wxMainIcon"></div>
-                <div class="wx-temp-wrap">
-                    <div class="wx-temp-now" id="wxTempNow">--°</div>
-                    <div class="wx-desc" id="wxDesc">Consultando satélite...</div>
+                        <div class="nixie-digit-pair">
+                            <div class="nixie-tube-wrap">
+                                <div class="nixie-stack">
+                                    <span class="nixie-cathode-off" style="transform:translate(-1px,-1px)">2</span>
+                                    <span class="nixie-cathode-off" style="transform:translate(1px,1px)">7</span>
+                                    <span class="nixie-cathode-off">4</span>
+                                </div>
+                                <span class="nixie-digit" id="nx2">0</span>
+                            </div>
+
+                            <div class="nixie-tube-wrap">
+                                <div class="nixie-stack">
+                                    <span class="nixie-cathode-off" style="transform:translate(-1px,1px)">8</span>
+                                    <span class="nixie-cathode-off" style="transform:translate(1px,-1px)">1</span>
+                                    <span class="nixie-cathode-off">0</span>
+                                </div>
+                                <span class="nixie-digit" id="nx3">0</span>
+                            </div>
+                        </div>
+
+                        <div class="nixie-digit-pair">
+                            <div class="nixie-tube-wrap sec">
+                                <div class="nixie-stack">
+                                    <span class="nixie-cathode-off" style="transform:translate(-1px,-1px)">5</span>
+                                    <span class="nixie-cathode-off" style="transform:translate(1px,1px)">9</span>
+                                    <span class="nixie-cathode-off">2</span>
+                                </div>
+                                <span class="nixie-digit" id="nx4">0</span>
+                            </div>
+
+                            <div class="nixie-tube-wrap sec">
+                                <div class="nixie-stack">
+                                    <span class="nixie-cathode-off" style="transform:translate(-1px,1px)">7</span>
+                                    <span class="nixie-cathode-off" style="transform:translate(1px,-1px)">3</span>
+                                    <span class="nixie-cathode-off">6</span>
+                                </div>
+                                <span class="nixie-digit" id="nx5">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nixie-date-row">
+                    <span class="nixie-date-ghost" style="transform:translate(-1px,-1px)">888 88 888 8888</span>
+                    <span class="nixie-date-ghost" style="transform:translate(1px,1px)">000 00 000 0000</span>
+                    <span class="nixie-date-glow" id="nxDateGlow">--- -- --- ----</span>
+                    <span class="nixie-date-text" id="nxDate">--- -- --- ----</span>
+                </div>
+                <div class="nixie-footer-strip">
+                    <div class="nixie-solar-item">
+                        <span class="nixie-solar-lbl">1ª Luz</span>
+                        <span class="nixie-solar-val" id="nxFirstLight">--:--</span>
+                    </div>
+                    <div class="nixie-solar-item">
+                        <span class="nixie-solar-lbl">Amanecer</span>
+                        <span class="nixie-solar-val" id="nxSunrise">--:--</span>
+                    </div>
+                    <div class="nixie-solar-item">
+                        <span class="nixie-solar-lbl">Atardecer</span>
+                        <span class="nixie-solar-val" id="nxSunset">--:--</span>
+                    </div>
+                    <div class="nixie-solar-item">
+                        <span class="nixie-solar-lbl">Últ. Luz</span>
+                        <span class="nixie-solar-val" id="nxLastLight">--:--</span>
+                    </div>
                 </div>
             </div>
-            <div class="wx-metrics">
-                <span>SENS <strong id="wxFeels">--°</strong></span>
-                <span>HUM <strong id="wxHumidity">--%</strong></span>
-                <span>VIENTO <strong id="wxWind">-- km/h</strong></span>
+
+            <!-- ESFERA 3: Flip Retro (Split-Flap por la mitad) -->
+            <div class="flip-rack" id="dialFlip">
+                <div class="flip-header">
+                    <div class="flip-header-left">
+                        <span class="flip-screw"></span>
+                    </div>
+                    <div class="flip-header-right">
+                        <span id="flWeekMeta">SEM -- · DÍA ---</span>
+                        <span class="flip-screw"></span>
+                    </div>
+                </div>
+                <div class="flip-main-block">
+                    <div class="flip-time-row">
+                        <div class="flip-digit-pair">
+                            <div class="flip-unit" id="flBox0"></div>
+                            <div class="flip-unit" id="flBox1"></div>
+                        </div>
+                        <div class="flip-digit-pair">
+                            <div class="flip-unit" id="flBox2"></div>
+                            <div class="flip-unit" id="flBox3"></div>
+                        </div>
+                        <div class="flip-digit-pair">
+                            <div class="flip-unit sec" id="flBox4"></div>
+                            <div class="flip-unit sec" id="flBox5"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flip-date-row">
+                    <div class="flip-date-card" id="flDayBox"></div>
+                    <div class="flip-date-card accent" id="flDateNumBox"></div>
+                    <div class="flip-date-card" id="flMonthBox"></div>
+                    <div class="flip-date-card" id="flYearBox"></div>
+                </div>
+                <div class="flip-footer-strip">
+                    <div class="flip-solar-item">
+                        <span class="flip-solar-lbl">1ª Luz</span>
+                        <span class="flip-solar-val" id="flFirstLight">--:--</span>
+                    </div>
+                    <div class="flip-solar-item">
+                        <span class="flip-solar-lbl">Amanecer</span>
+                        <span class="flip-solar-val" id="flSunrise">--:--</span>
+                    </div>
+                    <div class="flip-solar-item">
+                        <span class="flip-solar-lbl">Atardecer</span>
+                        <span class="flip-solar-val" id="flSunset">--:--</span>
+                    </div>
+                    <div class="flip-solar-item">
+                        <span class="flip-solar-lbl">Últ. Luz</span>
+                        <span class="flip-solar-val" id="flLastLight">--:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 4: Calendario -->
+            <div class="calendar-rack" id="dialCalendar">
+                <div class="cal-header">
+                    <div class="cal-nav-group">
+                        <button type="button" class="cal-nav-btn" id="calPrevBtn" aria-label="Mes anterior">&lsaquo;</button>
+                        <button type="button" class="cal-nav-btn cal-today-btn" id="calTodayBtn">Hoy</button>
+                    </div>
+                    <div class="cal-title-wrap">
+                        <div class="cal-month-title" id="calMonthTitle">--- ----</div>
+                    </div>
+                    <div class="cal-nav-group">
+                        <button type="button" class="cal-nav-btn" id="calNextBtn" aria-label="Mes siguiente">&rsaquo;</button>
+                    </div>
+                </div>
+                <div class="cal-weekdays">
+                    <div class="cal-weekday">LUN</div>
+                    <div class="cal-weekday">MAR</div>
+                    <div class="cal-weekday">MIÉ</div>
+                    <div class="cal-weekday">JUE</div>
+                    <div class="cal-weekday">VIE</div>
+                    <div class="cal-weekday weekend">SÁB</div>
+                    <div class="cal-weekday weekend">DOM</div>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+                <div class="cal-footer">
+                    <span class="cal-footer-highlight" id="calSelectedLabel">--- -- --- ----</span>
+                    <span id="calMetaLabel">SEM -- · DÍA ---</span>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 5: Tiempo Meteorológico (Barakaldo por defecto) -->
+            <div class="weather-rack" id="dialWeather">
+                <div class="wx-header">
+                    <div class="wx-loc-group" id="wxLocGroup">
+                        <span class="wx-loc-dot" id="wxLocDot"></span>
+                        <span class="wx-city" id="wxCity" title="Pulsa para cambiar ciudad">BARAKALDO</span>
+                    </div>
+                    <div class="wx-actions" id="wxActions">
+                        <button type="button" class="wx-refresh-btn" id="wxGpsBtn" aria-label="Usar mi ubicación exacta" title="Usar ubicación exacta (GPS)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </button>
+                        <button type="button" class="wx-refresh-btn" id="wxSearchToggleBtn" aria-label="Buscar ciudad" title="Buscar ciudad manualmente">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        </button>
+                        <button type="button" class="wx-refresh-btn" id="wxRefreshBtn" aria-label="Actualizar tiempo" title="Actualizar previsión">&#8635;</button>
+                    </div>
+                    <div class="wx-search-bar" id="wxSearchBar">
+                        <input type="text" class="wx-search-input" id="wxSearchInput" placeholder="Escribe tu ciudad (ej. Bilbao)..." autocomplete="off">
+                        <button type="button" class="wx-refresh-btn" id="wxSearchCloseBtn" aria-label="Cerrar búsqueda">&times;</button>
+                    </div>
+                </div>
+                <div class="wx-search-results" id="wxSearchResults"></div>
+
+                <div class="wx-current">
+                    <div class="wx-current-main">
+                        <div class="wx-main-icon" id="wxMainIcon"></div>
+                        <div class="wx-temp-wrap">
+                            <div class="wx-temp-now" id="wxTempNow">--°</div>
+                            <div class="wx-desc" id="wxDesc">Consultando satélite...</div>
+                        </div>
+                    </div>
+                    <div class="wx-metrics">
+                        <span>SENS <strong id="wxFeels">--°</strong></span>
+                        <span>HUM <strong id="wxHumidity">--%</strong></span>
+                        <span>VIENTO <strong id="wxWind">-- km/h</strong></span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="wx-section-label">Próximas horas</div>
+                    <div class="wx-hourly-row" id="wxHourlyRow"></div>
+                </div>
+
+                <div>
+                    <div class="wx-section-label">Próximos días</div>
+                    <div class="wx-daily-list" id="wxDailyList"></div>
+                </div>
             </div>
         </div>
 
-        <div>
-            <div class="wx-section-label">Próximas horas</div>
-            <div class="wx-hourly-row" id="wxHourlyRow"></div>
-        </div>
-
-        <div>
-            <div class="wx-section-label">Próximos días</div>
-            <div class="wx-daily-list" id="wxDailyList"></div>
-        </div>
-    </div>
-
-    <!-- Selector de modo debajo de los relojes -->
-    <div class="bottom-switcher-bar">
-        <div class="mode-switcher" role="group" aria-label="Estilo de esfera">
-            <button type="button" class="mode-btn active" data-mode="studio">Estudio</button>
-            <button type="button" class="mode-btn" data-mode="nixie">Nixie</button>
-            <button type="button" class="mode-btn" data-mode="flip">Flip</button>
-            <button type="button" class="mode-btn" data-mode="calendar">Calendario</button>
-            <button type="button" class="mode-btn" data-mode="weather">Tiempo</button>
-        </div>
-    </div>
-
-    <!-- Panel de telemetría -->
-    <div class="info-panel">
-        <div class="info-grid">
-            <div class="info-label">Fuente</div>
-            <div id="sourceText" class="info-value">Local (Sistema)</div>
-            
-            <div class="info-label">IP Pública</div>
-            <div id="ipText" class="info-value">---</div>
-            
-            <div class="info-label">Estado</div>
-            <div id="statusWrapper" class="info-value status-pill text-gray">
-                <span class="status-dot"></span>
-                <span id="statusText">Esperando...</span>
+        <div class="controls-column">
+            <!-- Selector de modo debajo de los relojes (o a la derecha en modo apaisado) -->
+            <div class="bottom-switcher-bar">
+                <div class="mode-switcher" role="group" aria-label="Estilo de esfera">
+                    <button type="button" class="mode-btn active" data-mode="studio">Estudio</button>
+                    <button type="button" class="mode-btn" data-mode="nixie">Nixie</button>
+                    <button type="button" class="mode-btn" data-mode="flip">Flip</button>
+                    <button type="button" class="mode-btn" data-mode="calendar">Calendario</button>
+                    <button type="button" class="mode-btn" data-mode="weather">Tiempo</button>
+                </div>
             </div>
-        </div>
-        
-        <div class="actions-row">
-            <button id="syncBtn" class="sync-btn">Sincronizar Reloj</button>
+
+            <!-- Panel de telemetría -->
+            <div class="info-panel">
+                <div class="info-grid">
+                    <div class="info-label">Fuente</div>
+                    <div id="sourceText" class="info-value">Local (Sistema)</div>
+                    
+                    <div class="info-label">IP Pública</div>
+                    <div id="ipText" class="info-value">---</div>
+                    
+                    <div class="info-label">Estado</div>
+                    <div id="statusWrapper" class="info-value status-pill text-gray">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Esperando...</span>
+                    </div>
+                </div>
+                
+                <div class="actions-row">
+                    <button id="syncBtn" class="sync-btn">Sincronizar Reloj</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // --- Lógica del Reloj Digital Sincronizado ---
+        // --- Estado global del Reloj Digital Sincronizado ---
         var timeOffset = 0;
         var isSyncing = false;
         var leds = [];
@@ -2078,6 +2150,194 @@
         var calMonthTitleEl, calGridEl, calSelectedLabelEl, calMetaLabelEl;
         var holidayCache = {};
         var weatherLoaded = false, isFetchingWeather = false;
+        var controlsHidden = false;
+        var pipWindow = null;
+        var toastTimer = null;
+
+        // Muestra avisos breves sin bloquear la interfaz
+        function showMiniToast(message) {
+            var toast = document.getElementById('miniToast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3800);
+        }
+
+        // ==========================================================================
+        // CONTROL DE VISIBILIDAD DE CONTROLES (MODO DISCRETO DE ESCRITORIO)
+        // ==========================================================================
+        function setControlsHidden(hidden) {
+            controlsHidden = !!hidden;
+            var activeDoc = (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
+            var scaler = activeDoc.getElementById('appScaler') || document.getElementById('appScaler');
+            var btn = activeDoc.getElementById('toggleControlsBtn') || document.getElementById('toggleControlsBtn');
+            var pipBtn = activeDoc.getElementById('pipBtn') || document.getElementById('pipBtn');
+
+            if (scaler) {
+                if (controlsHidden) scaler.classList.add('controls-hidden');
+                else scaler.classList.remove('controls-hidden');
+            }
+
+            if (btn) {
+                if (controlsHidden) {
+                    btn.classList.add('is-hidden-mode');
+                    btn.title = 'Mostrar controles (tecla C)';
+                    btn.setAttribute('aria-label', 'Mostrar controles');
+                    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+                } else {
+                    btn.classList.remove('is-hidden-mode');
+                    btn.title = 'Ocultar controles (tecla C)';
+                    btn.setAttribute('aria-label', 'Ocultar controles');
+                    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+                }
+            }
+
+            if (pipBtn) {
+                if (controlsHidden) pipBtn.classList.add('is-hidden-mode');
+                else pipBtn.classList.remove('is-hidden-mode');
+            }
+
+            try {
+                localStorage.setItem('reloj_controls_hidden', controlsHidden ? '1' : '0');
+            } catch (e) {}
+
+            updateAppScale();
+        }
+
+        // ==========================================================================
+        // MINI VENTANA FLOTANTE (SUPERA EL ANCHO MÍNIMO DE EDGE)
+        // ==========================================================================
+        function openFloatingWidget() {
+            var activeDoc = (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
+            var scaler = activeDoc.getElementById('appScaler') || document.getElementById('appScaler');
+            var toolbar = activeDoc.getElementById('floatingToolbar') || document.getElementById('floatingToolbar');
+            var placeholder = document.getElementById('pipPlaceholder');
+            var pipBtn = activeDoc.getElementById('pipBtn') || document.getElementById('pipBtn');
+
+            // Si ya está abierta la ventana Picture-in-Picture, la cerramos y devolvemos el reloj
+            if (pipWindow && !pipWindow.closed) {
+                pipWindow.close();
+                return;
+            }
+
+            // Opción 1: Document Picture-in-Picture (siempre encima, sin barra del navegador)
+            if ('documentPictureInPicture' in window && window.isSecureContext) {
+                var initW = currentMode === 'studio' ? 240 : 300;
+                var initH = currentMode === 'studio' ? 275 : 285;
+
+                window.documentPictureInPicture.requestWindow({
+                    width: initW,
+                    height: initH
+                }).then(function(win) {
+                    pipWindow = win;
+                    var styles = document.querySelectorAll('style');
+                    for (var i = 0; i < styles.length; i++) {
+                        pipWindow.document.head.appendChild(styles[i].cloneNode(true));
+                    }
+                    pipWindow.document.title = 'Reloj Studio';
+                    pipWindow.document.body.setAttribute('data-theme', currentMode);
+
+                    if (toolbar) pipWindow.document.body.appendChild(toolbar);
+                    if (scaler) pipWindow.document.body.appendChild(scaler);
+                    if (placeholder) placeholder.classList.add('visible');
+                    if (pipBtn) {
+                        pipBtn.classList.add('is-pip-active');
+                        pipBtn.title = 'Cerrar mini ventana flotante (tecla P)';
+                    }
+
+                    setControlsHidden(true);
+
+                    pipWindow.addEventListener('resize', updateAppScale);
+                    pipWindow.addEventListener('keydown', handleGlobalKeydown);
+                    if (typeof ResizeObserver !== 'undefined') {
+                        new ResizeObserver(updateAppScale).observe(pipWindow.document.documentElement);
+                    }
+
+                    pipWindow.addEventListener('pagehide', function() {
+                        if (toolbar) document.body.insertBefore(toolbar, document.body.firstChild);
+                        if (scaler) document.body.appendChild(scaler);
+                        if (placeholder) placeholder.classList.remove('visible');
+                        if (pipBtn) {
+                            pipBtn.classList.remove('is-pip-active');
+                            pipBtn.title = 'Abrir en mini ventana flotante siempre encima (tecla P)';
+                        }
+                        pipWindow = null;
+                        updateAppScale();
+                    });
+
+                    setTimeout(updateAppScale, 50);
+                }).catch(function() {
+                    openMiniPopupFallback();
+                });
+                return;
+            }
+
+            // Opción 2: Ventana popup limpia sin pestañas ni Copilot (también funciona en file://)
+            openMiniPopupFallback();
+        }
+
+        function openMiniPopupFallback() {
+            try {
+                if (window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
+                    showMiniToast('Ábrelo directamente en Edge o en GitHub Pages para usar la mini ventana flotante.');
+                    return;
+                }
+                var baseUrl = window.location.href.split('?')[0].split('#')[0];
+                var miniUrl = baseUrl + '?mini=1';
+                var pop = window.open(
+                    miniUrl,
+                    'RelojStudioMini',
+                    'popup=yes,width=270,height=310,resizable=yes,menubar=no,toolbar=no,location=no,status=no'
+                );
+                if (!pop) {
+                    showMiniToast('Permite ventanas emergentes o ábrelo desde GitHub Pages para el modo flotante.');
+                }
+            } catch (e) {
+                showMiniToast('Ábrelo directamente en Edge o GitHub Pages para usar la mini ventana flotante.');
+            }
+        }
+
+        function handleGlobalKeydown(e) {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+            if (e.key === 'c' || e.key === 'C') {
+                setControlsHidden(!controlsHidden);
+            } else if (e.key === 'p' || e.key === 'P') {
+                openFloatingWidget();
+            }
+        }
+
+        // ==========================================================================
+        // ESCALADO AUTOMÁTICO ADAPTADO AL ANCHO Y ALTO DE LA VENTANA
+        // ==========================================================================
+        function updateAppScale() {
+            var activeDoc = (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
+            var scaler = activeDoc.getElementById('appScaler');
+            if (!scaler) return;
+
+            var margin = (controlsHidden || pipWindow) ? 6 : 12;
+            var availW = activeDoc.documentElement.clientWidth - margin * 2;
+            var availH = activeDoc.documentElement.clientHeight - margin * 2;
+            if (availW <= 0 || availH <= 0) return;
+
+            // Usa 2 columnas solo si los controles están visibles y la ventana es apaisada
+            var useLandscape = !controlsHidden && (availW / availH) > 1.25;
+            if (useLandscape) {
+                scaler.classList.add('layout-landscape');
+            } else {
+                scaler.classList.remove('layout-landscape');
+            }
+
+            var naturalW = scaler.offsetWidth;
+            var naturalH = scaler.offsetHeight;
+            if (!naturalW || !naturalH) return;
+
+            var scale = Math.min(availW / naturalW, availH / naturalH);
+            scale = Math.max(0.25, Math.min(scale, 2.2));
+            scaler.style.transform = 'scale(' + scale + ')';
+        }
 
         // ==========================================================================
         // CONTROLADOR DE TARJETA MECÁNICA SPLIT-FLAP (CAÍDA POR LA MITAD)
@@ -2110,7 +2370,7 @@
             var topAnimGlyph = makeLayer('flap-top-anim');
             var bottomAnimGlyph = makeLayer('flap-bottom-anim');
 
-            var cardState = {
+            return {
                 el: containerEl,
                 sizer: sizer,
                 topStatic: topStaticGlyph,
@@ -2120,8 +2380,6 @@
                 value: initialValue,
                 finishTimer: null
             };
-
-            return cardState;
         }
 
         function updateSplitFlapCard(card, nextValue) {
@@ -2149,13 +2407,9 @@
                 card.finishTimer = null;
             }
 
-            // Mitad superior fija ya muestra el nuevo dígito detrás de la solapa que cae
             card.topStatic.textContent = nextValue;
-            // Mitad inferior fija conserva el dígito anterior hasta que la solapa inferior lo cubra
             card.bottomStatic.textContent = prevValue;
-            // Solapa superior que cae lleva la mitad superior del dígito anterior
             card.topAnim.textContent = prevValue;
-            // Solapa inferior que despliega lleva la mitad inferior del dígito nuevo
             card.bottomAnim.textContent = nextValue;
 
             card.el.classList.remove('is-flipping');
@@ -2169,6 +2423,9 @@
             }, 355);
         }
 
+        // ==========================================================================
+        // UTILIDADES DE METEOROLOGÍA, CALENDARIO Y EFEMÉRIDES SOLARES
+        // ==========================================================================
         function getWeatherMeta(code) {
             var icons = {
                 sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
@@ -2321,18 +2578,13 @@
             addHoliday(new Date(year, 11, 25), 'Natividad del Señor', 'España');
 
             var easter = getEasterSunday(year);
-            var maundyThursday = new Date(year, easter.getMonth(), easter.getDate() - 3);
-            var goodFriday = new Date(year, easter.getMonth(), easter.getDate() - 2);
-            var easterMonday = new Date(year, easter.getMonth(), easter.getDate() + 1);
-            addHoliday(maundyThursday, 'Jueves Santo', 'Euskadi');
-            addHoliday(goodFriday, 'Viernes Santo', 'España');
-            addHoliday(easterMonday, 'Lunes de Pascua', 'Euskadi');
+            addHoliday(new Date(year, easter.getMonth(), easter.getDate() - 3), 'Jueves Santo', 'Euskadi');
+            addHoliday(new Date(year, easter.getMonth(), easter.getDate() - 2), 'Viernes Santo', 'España');
+            addHoliday(new Date(year, easter.getMonth(), easter.getDate() + 1), 'Lunes de Pascua', 'Euskadi');
 
             addHoliday(new Date(year, 2, 19), 'San José', 'Euskadi');
             addHoliday(new Date(year, 6, 25), 'Santiago Apóstol', 'Euskadi');
             addHoliday(new Date(year, 6, 31), 'San Ignacio de Loyola', 'Bizkaia');
-
-            // Festivo Local (Barakaldo)
             addHoliday(new Date(year, 6, 16), 'Nuestra Señora del Carmen', 'Barakaldo');
 
             holidayCache[year] = map;
@@ -2429,19 +2681,23 @@
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
                     var addr = (data && data.address) || {};
-                    var city = addr.city || addr.town || addr.village || addr.municipality || addr.county || fallbackLabel;
-                    return city || fallbackLabel;
+                    return addr.city || addr.town || addr.village || addr.municipality || addr.county || fallbackLabel;
                 })
                 .catch(function() {
                     return fallbackLabel;
                 });
         }
 
+        function getActiveDoc() {
+            return (pipWindow && !pipWindow.closed) ? pipWindow.document : document;
+        }
+
         function loadWeatherByCoords(lat, lon, cityLabel, isGps) {
-            var cityEl = document.getElementById('wxCity');
-            var descEl = document.getElementById('wxDesc');
-            var dotEl = document.getElementById('wxLocDot');
-            var gpsBtn = document.getElementById('wxGpsBtn');
+            var doc = getActiveDoc();
+            var cityEl = doc.getElementById('wxCity') || document.getElementById('wxCity');
+            var descEl = doc.getElementById('wxDesc') || document.getElementById('wxDesc');
+            var dotEl = doc.getElementById('wxLocDot') || document.getElementById('wxLocDot');
+            var gpsBtn = doc.getElementById('wxGpsBtn') || document.getElementById('wxGpsBtn');
 
             if (dotEl) {
                 if (isGps) dotEl.classList.add('gps');
@@ -2464,17 +2720,18 @@
                 .then(function(r) { return r.json(); })
                 .then(function(wx) {
                     if (!wx || !wx.current) throw new Error('Sin datos');
+                    var dRoot = getActiveDoc();
                     var cur = wx.current;
                     var meta = getWeatherMeta(cur.weather_code);
 
-                    document.getElementById('wxMainIcon').innerHTML = meta.svg;
-                    document.getElementById('wxTempNow').textContent = Math.round(cur.temperature_2m) + '°';
-                    document.getElementById('wxDesc').textContent = meta.label;
-                    document.getElementById('wxFeels').textContent = Math.round(cur.apparent_temperature) + '°';
-                    document.getElementById('wxHumidity').textContent = Math.round(cur.relative_humidity_2m) + '%';
-                    document.getElementById('wxWind').textContent = Math.round(cur.wind_speed_10m) + ' km/h';
+                    dRoot.getElementById('wxMainIcon').innerHTML = meta.svg;
+                    dRoot.getElementById('wxTempNow').textContent = Math.round(cur.temperature_2m) + '°';
+                    dRoot.getElementById('wxDesc').textContent = meta.label;
+                    dRoot.getElementById('wxFeels').textContent = Math.round(cur.apparent_temperature) + '°';
+                    dRoot.getElementById('wxHumidity').textContent = Math.round(cur.relative_humidity_2m) + '%';
+                    dRoot.getElementById('wxWind').textContent = Math.round(cur.wind_speed_10m) + ' km/h';
 
-                    var hourlyRow = document.getElementById('wxHourlyRow');
+                    var hourlyRow = dRoot.getElementById('wxHourlyRow');
                     hourlyRow.innerHTML = '';
                     var times = wx.hourly.time || [];
                     var hTemps = wx.hourly.temperature_2m || [];
@@ -2502,7 +2759,7 @@
                         hourlyRow.appendChild(card);
                     }
 
-                    var dailyList = document.getElementById('wxDailyList');
+                    var dailyList = dRoot.getElementById('wxDailyList');
                     dailyList.innerHTML = '';
                     var dTimes = wx.daily.time || [];
                     var dMax = wx.daily.temperature_2m_max || [];
@@ -2553,7 +2810,7 @@
 
             loadWeatherByCoords(target.lat, target.lon, target.name, !!target.isGps)
                 .catch(function() {
-                    var descEl = document.getElementById('wxDesc');
+                    var descEl = getActiveDoc().getElementById('wxDesc');
                     if (descEl) descEl.textContent = 'Sin conexión meteorológica';
                 })
                 .then(function() {
@@ -2562,12 +2819,11 @@
         }
 
         function useDeviceGpsForWeather() {
+            var descEl = getActiveDoc().getElementById('wxDesc');
             if (!navigator.geolocation) {
-                var descEl = document.getElementById('wxDesc');
                 if (descEl) descEl.textContent = 'GPS no disponible en navegador';
                 return;
             }
-            var descEl = document.getElementById('wxDesc');
             if (descEl) descEl.textContent = 'Obteniendo ubicación GPS...';
 
             navigator.geolocation.getCurrentPosition(
@@ -2589,7 +2845,8 @@
         }
 
         function searchCityWeather(query) {
-            var resultsEl = document.getElementById('wxSearchResults');
+            var dRoot = getActiveDoc();
+            var resultsEl = dRoot.getElementById('wxSearchResults');
             if (!resultsEl) return;
             if (!query || query.trim().length < 2) {
                 resultsEl.classList.remove('open');
@@ -2621,7 +2878,8 @@
                                     isGps: false
                                 }));
                             } catch (e) {}
-                            document.getElementById('wxSearchBar').classList.remove('open');
+                            var sBar = getActiveDoc().getElementById('wxSearchBar');
+                            if (sBar) sBar.classList.remove('open');
                             resultsEl.classList.remove('open');
                             resultsEl.innerHTML = '';
                             loadWeatherByCoords(item.latitude, item.longitude, item.name, false);
@@ -2636,13 +2894,16 @@
         function setDialMode(mode) {
             currentMode = mode;
             document.body.setAttribute('data-theme', mode);
+            if (pipWindow && !pipWindow.closed) {
+                pipWindow.document.body.setAttribute('data-theme', mode);
+            }
             if (dialStudio) dialStudio.style.display = mode === 'studio' ? 'flex' : 'none';
             if (dialNixie) dialNixie.style.display = mode === 'nixie' ? 'flex' : 'none';
             if (dialFlip) dialFlip.style.display = mode === 'flip' ? 'flex' : 'none';
             if (dialCalendar) dialCalendar.style.display = mode === 'calendar' ? 'flex' : 'none';
             if (dialWeather) dialWeather.style.display = mode === 'weather' ? 'flex' : 'none';
 
-            var btns = document.querySelectorAll('.mode-btn');
+            var btns = getActiveDoc().querySelectorAll('.mode-btn');
             for (var i = 0; i < btns.length; i++) {
                 if (btns[i].getAttribute('data-mode') === mode) {
                     btns[i].classList.add('active');
@@ -2656,6 +2917,8 @@
             } else if (mode === 'weather') {
                 fetchWeather(false);
             }
+
+            updateAppScale();
         }
 
         function updateClock() {
@@ -2702,7 +2965,6 @@
 
             if (s !== lastSecond) {
                 lastSecond = s;
-
                 for (var i = 0; i < leds.length; i++) {
                     if (i <= s) {
                         leds[i].classList.add('active');
@@ -2998,6 +3260,7 @@
                 });
             }
 
+            // Construcción del display digital y los 60 LEDs del reloj Estudio (coordenadas fijas sobre 244px)
             var cluster = document.createElement('div');
             cluster.className = 'display-cluster';
 
@@ -3018,9 +3281,8 @@
             cluster.appendChild(timeWrap);
             clockContainer.appendChild(cluster);
 
-            var isSmall = window.innerWidth <= 420;
-            var center = isSmall ? 113 : 122;
-            var radius = isSmall ? 100 : 108;
+            var center = 122;
+            var radius = 108;
 
             for (var s = 0; s < 60; s++) {
                 var led = document.createElement('div');
@@ -3047,6 +3309,42 @@
 
             if (syncBtn) {
                 syncBtn.addEventListener('click', syncTime);
+            }
+
+            // Controles discretos: ocultar/mostrar controles (C) y mini ventana flotante (P)
+            var toggleControlsBtn = document.getElementById('toggleControlsBtn');
+            if (toggleControlsBtn) {
+                toggleControlsBtn.addEventListener('click', function() {
+                    setControlsHidden(!controlsHidden);
+                });
+            }
+
+            var pipBtn = document.getElementById('pipBtn');
+            if (pipBtn) {
+                pipBtn.addEventListener('click', openFloatingWidget);
+            }
+
+            var pipReturnBtn = document.getElementById('pipReturnBtn');
+            if (pipReturnBtn) {
+                pipReturnBtn.addEventListener('click', function() {
+                    if (pipWindow && !pipWindow.closed) pipWindow.close();
+                });
+            }
+
+            document.addEventListener('keydown', handleGlobalKeydown);
+
+            var isMiniParam = window.location.search.indexOf('mini=1') !== -1;
+            var savedHidden = false;
+            try {
+                savedHidden = localStorage.getItem('reloj_controls_hidden') === '1';
+            } catch (e) {}
+            setControlsHidden(isMiniParam || savedHidden);
+
+            // Observadores de redimensionado para escalado instantáneo
+            updateAppScale();
+            window.addEventListener('resize', updateAppScale);
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(updateAppScale).observe(document.documentElement);
             }
 
             updateClock();
