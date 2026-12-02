@@ -147,6 +147,117 @@
             margin-bottom: 0;
         }
 
+        /* Elementos auxiliares de la esfera Estudio (solo visibles en formato horizontal discreto) */
+        .studio-side-info {
+            display: contents;
+        }
+
+        .studio-meta-pill,
+        .studio-solar-row {
+            display: none;
+        }
+
+        /* Formato panorámico automático en modo discreto para ventanas anchas y bajas (ej. App de Edge) */
+        .app-scaler.controls-hidden.dial-wide .studio-bezel {
+            flex-direction: row-reverse;
+            width: 520px;
+            max-width: 520px;
+            height: 268px;
+            padding: 12px 20px;
+            gap: 20px;
+        }
+
+        .app-scaler.controls-hidden.dial-wide .studio-clock-container {
+            flex-shrink: 0;
+        }
+
+        .app-scaler.controls-hidden.dial-wide .studio-side-info {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .app-scaler.controls-hidden.dial-wide .studio-meta-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 1.4px;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+
+        .studio-sync-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: currentColor;
+            box-shadow: 0 0 8px currentColor;
+            flex-shrink: 0;
+        }
+
+        .app-scaler.controls-hidden.dial-wide .digital-date {
+            width: 100%;
+            font-size: 0.98rem;
+            padding: 10px 12px;
+            letter-spacing: 1.5px;
+            white-space: nowrap;
+        }
+
+        .app-scaler.controls-hidden.dial-wide .studio-solar-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .studio-solar-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 7px 6px;
+            border-radius: 8px;
+            background: rgba(255, 42, 42, 0.04);
+            border: 1px solid rgba(255, 42, 42, 0.14);
+        }
+
+        .studio-solar-lbl {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.56rem;
+            font-weight: 600;
+            letter-spacing: 0.9px;
+            color: #7c828f;
+            text-transform: uppercase;
+        }
+
+        .studio-solar-val {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.92rem;
+            letter-spacing: 1px;
+            color: #ff6b6b;
+            text-shadow: 0 0 8px rgba(255, 42, 42, 0.35);
+        }
+
+        /* En modo discreto ancho, Nixie y Flip reducen su altura libre para verse más grandes */
+        .app-scaler.controls-hidden.dial-wide .nixie-rack,
+        .app-scaler.controls-hidden.dial-wide .flip-rack {
+            width: 460px;
+            max-width: 460px;
+            height: auto;
+            gap: 12px;
+            padding: 14px 18px;
+        }
+
         /* Botón discreto en la esquina superior derecha para ocultar o mostrar controles */
         .controls-toggle-btn {
             position: fixed;
@@ -1773,7 +1884,23 @@
         <div class="dial-column">
             <!-- ESFERA 1: Estudio Broadcast -->
             <div class="studio-bezel" id="dialStudio">
-                <div id="dateText" class="digital-date">Cargando fecha...</div>
+                <div class="studio-side-info">
+                    <div class="studio-meta-pill">
+                        <span class="studio-sync-dot text-gray" id="stSyncDot"></span>
+                        <span id="stWeekMeta">SEM -- · DÍA ---</span>
+                    </div>
+                    <div id="dateText" class="digital-date">Cargando fecha...</div>
+                    <div class="studio-solar-row">
+                        <div class="studio-solar-cell">
+                            <span class="studio-solar-lbl">Amanecer</span>
+                            <span class="studio-solar-val" id="stSunrise">--:--</span>
+                        </div>
+                        <div class="studio-solar-cell">
+                            <span class="studio-solar-lbl">Atardecer</span>
+                            <span class="studio-solar-val" id="stSunset">--:--</span>
+                        </div>
+                    </div>
+                </div>
                 <div class="studio-clock-container" id="clockContainer">
                     <!-- El display y los 60 LEDs se inyectan por JS -->
                 </div>
@@ -2057,6 +2184,7 @@
         var clockContainer, dateEl, nxDateEl, nxDateGlowEl, sourceText, ipText, statusText, statusWrapper, syncBtn, timeEl;
         var dialStudio, dialNixie, dialFlip, dialCalendar, dialWeather;
         var nxEls = [], nxWeekMetaEl, nxFirstLightEl, nxSunriseEl, nxSunsetEl, nxLastLightEl;
+        var stWeekMetaEl, stSunriseEl, stSunsetEl, stSyncDotEl;
         var flCards = [], flDateCards = [], flWeekMetaEl, flFirstLightEl, flSunriseEl, flSunsetEl, flLastLightEl;
         var lastSolarDateKey = '';
         var calViewYear = null, calViewMonth = null, calSelectedKey = '', lastTodayKey = '';
@@ -2120,10 +2248,18 @@
 
             // Usa 2 columnas solo si los controles están visibles y la ventana es apaisada
             var useLandscape = !controlsHidden && (availW / availH) > 1.25;
+            var useDialWide = controlsHidden && (availW / availH) > 1.25;
+
             if (useLandscape) {
                 scaler.classList.add('layout-landscape');
             } else {
                 scaler.classList.remove('layout-landscape');
+            }
+
+            if (useDialWide) {
+                scaler.classList.add('dial-wide');
+            } else {
+                scaler.classList.remove('dial-wide');
             }
 
             var naturalW = scaler.offsetWidth;
@@ -2731,6 +2867,7 @@
 
             var isoMeta = getISOWeekAndDayOfYear(now);
             var weekMetaStr = 'SEM ' + (isoMeta.week < 10 ? '0' : '') + isoMeta.week + ' · DÍA ' + isoMeta.dayOfYear;
+            if (stWeekMetaEl) stWeekMetaEl.textContent = weekMetaStr;
             if (nxWeekMetaEl) nxWeekMetaEl.textContent = weekMetaStr;
             if (flWeekMetaEl) flWeekMetaEl.textContent = weekMetaStr;
 
@@ -2738,6 +2875,9 @@
             if (lastSolarDateKey !== currentTodayKey) {
                 lastSolarDateKey = currentTodayKey;
                 var solar = getBarakaldoSolarTimes(now);
+                if (stSunriseEl) stSunriseEl.textContent = solar.sunrise;
+                if (stSunsetEl) stSunsetEl.textContent = solar.sunset;
+
                 if (nxFirstLightEl) nxFirstLightEl.textContent = solar.firstLight;
                 if (nxSunriseEl) nxSunriseEl.textContent = solar.sunrise;
                 if (nxSunsetEl) nxSunsetEl.textContent = solar.sunset;
@@ -2796,6 +2936,9 @@
             if (!statusText || !statusWrapper) return;
             statusText.textContent = text;
             statusWrapper.className = 'info-value status-pill ' + colorClass;
+            if (stSyncDotEl) {
+                stSyncDotEl.className = 'studio-sync-dot ' + colorClass;
+            }
         }
 
         function formatOffsetMs(offsetMs) {
@@ -2936,10 +3079,10 @@
             nxSunsetEl = document.getElementById('nxSunset');
             nxLastLightEl = document.getElementById('nxLastLight');
 
-            flWeekMetaEl = document.getElementById('flWeekMeta');
-            flFirstLightEl = document.getElementById('flFirstLight');
-            flSunriseEl = document.getElementById('flSunrise');
-            flSunsetEl = document.getElementById('flSunset');
+            stWeekMetaEl = document.getElementById('stWeekMeta');
+            stSunriseEl = document.getElementById('stSunrise');
+            stSunsetEl = document.getElementById('stSunset');
+            stSyncDotEl = document.getElementById('stSyncDot');
             flLastLightEl = document.getElementById('flLastLight');
 
             for (var i = 0; i < 6; i++) {
